@@ -74,7 +74,9 @@
 ├── sql/
 │   └── srms_db.sql               قاعدة البيانات كاملة: الجداول والمفاتيح والأدوار والإجراءات والبيانات التجريبية
 ├── docs/
-│   ├── report.pdf                التوثيق التقني الكامل
+│   ├── report.md                 التقرير التقني الكامل (إنجليزي)
+│   ├── report.ar.md              التقرير التقني الكامل (عربي)
+│   ├── img/                      لقطات التقرير
 │   └── project_requirements.pdf  وثيقة متطلبات المشروع الأصلية
 ├── requirements.txt
 └── LICENSE
@@ -119,7 +121,7 @@
 
 ## التوثيق
 
-- [docs/report.pdf](docs/report.pdf) - التوثيق التقني الكامل لتصميم الأمان
+- [التقرير التقني](docs/report.ar.md) ([English](docs/report.md)) - التوثيق الكامل لتصميم الأمان مع لقطات الشاشة
 - [docs/project_requirements.pdf](docs/project_requirements.pdf) - وثيقة متطلبات المشروع الأصلية
 
 ## الرخصة

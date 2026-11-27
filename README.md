@@ -74,7 +74,9 @@ All operations go through stored procedures. Direct table access is denied to ev
 ├── sql/
 │   └── srms_db.sql               Full database: schema, keys, roles, procedures, seed data
 ├── docs/
-│   ├── report.pdf                Full technical documentation
+│   ├── report.md                 Full technical report (English)
+│   ├── report.ar.md              Full technical report (Arabic)
+│   ├── img/                      Report screenshots
 │   └── project_requirements.pdf  Original project specification
 ├── requirements.txt
 └── LICENSE
@@ -119,7 +121,7 @@ These credentials are for local demonstration only. Change them before any real 
 
 ## Documentation
 
-- [docs/report.pdf](docs/report.pdf) - full technical documentation of the security design
+- [Technical report](docs/report.md) ([Arabic](docs/report.ar.md)) - full documentation of the security design, with screenshots
 - [docs/project_requirements.pdf](docs/project_requirements.pdf) - original project specification
 
 ## License
