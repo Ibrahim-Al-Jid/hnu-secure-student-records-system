@@ -1,201 +1,127 @@
-# Secure Student Records Management System (SRMS)
+# HNU Secure Student Records System (SRMS)
 
-## 📌 Project Overview
+**English** | [العربية](README.ar.md)
 
-Secure Student Records Management System (SRMS) is a database-centric academic management system designed with security-first principles.
+A secure student records management system built with a database-centric security architecture. A Python Tkinter desktop application connects to Microsoft SQL Server, where all authentication, authorization, encryption and auditing are enforced inside the database itself. The GUI is strictly a presentation layer and holds no security logic. Built as a Database Security term project at Helwan National University (HNU).
 
-The system integrates a Python Tkinter GUI with a Microsoft SQL Server backend, where all authentication, authorization, encryption, and auditing logic are enforced inside the database layer.
+## At a glance
 
-The GUI acts strictly as a presentation layer.
+| Item | Value |
+| --- | --- |
+| GUI | Python (Tkinter) |
+| Database | Microsoft SQL Server |
+| Architecture | Database-centric security |
+| Access control | RBAC + MLS (Bell-LaPadula) |
+| Encryption | AES-256 symmetric key |
+| Password hashing | SHA2-256 |
+| Data access | Stored procedures only |
+| Auditing | Full action log |
 
----
+## Architecture
 
-## 🏗 System Architecture
+The system follows a database-centric security model with three layers:
 
-Architecture Model: Database-Centric Security
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Presentation | Python Tkinter | Screens only, no security decisions |
+| Security and logic | SQL Server stored procedures | Authentication, RBAC, MLS, encryption, auditing |
+| Data | SQL Server tables | Encrypted sensitive attributes, soft deletes |
 
-* Presentation Layer: Python (Tkinter GUI)
-* Security & Logic Layer: SQL Server Stored Procedures
-* Encryption: AES-256 Symmetric Key
-* Hashing: SHA2_256
-* Access Control: RBAC + MLS (Bell–LaPadula)
-* Auditing: Full action logging via LOGS table
+All operations go through stored procedures. Direct table access is denied to every application role.
 
-All operations are executed through stored procedures only.
-Direct table access is prohibited.
+## Security models
 
----
+### Authentication
 
-## 🔐 Security Models Implemented
+- Handled entirely in SQL Server by `sp_User_Login`
+- Passwords hashed with `HASHBYTES('SHA2_256', ...)`, never stored in plaintext
+- On success the database returns the username, role and clearance level
 
-### 1️⃣ Authentication
+### Role-Based Access Control (RBAC)
 
-* Stored Procedure: `sp_User_Login`
-* Password hashing using SHA2_256
-* No plaintext password storage
-* Authentication fully handled inside SQL Server
+- Five roles: Admin, Instructor, TA, Student, Guest
+- Role hierarchy stored in `RBAC_RANK`, enforced centrally by `sp_CheckAccess`
+- Explicit permission validation per action
+- Students can request a role upgrade through `ROLE_REQUESTS`, approved by an admin
 
----
+### Mandatory Access Control (MLS, Bell-LaPadula)
 
-### 2️⃣ Role-Based Access Control (RBAC)
+- Five clearance levels: Public, Student, TA, Instructor, Admin
+- No read up, no write down, enforced inside the stored procedures
 
-* Role hierarchy stored in `RBAC_RANK`
-* Central enforcement via `sp_CheckAccess`
-* One role per user
-* Explicit permission validation per action
+### Encryption at rest
 
-Roles:
+- Key hierarchy: database master key, certificate, AES-256 symmetric key
+- Encrypted attributes include usernames, phone numbers and grades
+- Encryption and decryption happen only inside SQL Server
 
-* Admin
-* Instructor
-* TA
-* Student
-* Guest
+### Auditing
 
----
+- Every sensitive action is logged by `sp_LogAction` into the `LOGS` table
+- Admins read the log through the `vw_Admin_Logs` view
 
-### 3️⃣ Mandatory Access Control (MAC – MLS)
-
-Bell–LaPadula Model:
-
-Clearance Levels:
-
-1. Public
-2. Student
-3. TA
-4. Instructor
-5. Admin
-
-Rules:
-
-* No Read Up
-* No Write Down
-
-Enforced inside stored procedures.
-
----
-
-### 4️⃣ Cryptographic Data Protection
-
-Encryption Hierarchy:
-
-* Database Master Key
-* Certificate
-* AES-256 Symmetric Key
-
-Encrypted Attributes:
-
-* Usernames
-* Student phone numbers
-* Grades
-* Sensitive classified data
-
-Encryption/decryption is performed only inside SQL Server.
-
----
-
-### 5️⃣ Auditing & Accountability
-
-* Logging Stored Procedure: `sp_LogAction`
-* Logs Table: `LOGS`
-* Admin Read-Only View: `vw_Admin_Logs`
-* Ensures non-repudiation and traceability
-
----
-
-## 📂 Project Structure
+## Repository contents
 
 ```
-Project_Data_Security/
-│
-├── Reports/
-│   ├── report.pdf
-│
-│
-├── Dashboards/
-│   ├── dashboard_admin.py
-│   ├── dashboard_guest.py
-│   ├── dashboard_instructor.py
-│   ├── dashboard_student.py
-│   └── dashboard_ta.py
-│
-├── Connections_and_Database/
-│   ├── db.py
-│   ├── login.py
-│   ├── security.py
-│   ├── session.py
-│   └── tempCodeRunnerFile.py
-│
-├── SQL Code/
-│   └── SRMS_DB_FINAL.sql
-│
-├──  project_requirements.pdf
-└── main.py
+.
+├── src/                          Python Tkinter application
+│   ├── main.py                   Entry point
+│   ├── login.py                  Login screen and role routing
+│   ├── db.py                     Connection and stored procedure helpers
+│   ├── security.py               SHA2-256 helpers matching SQL Server
+│   ├── session.py                Session state (user, role, clearance)
+│   └── dashboard_*.py            One dashboard per role
+├── sql/
+│   └── srms_db.sql               Full database: schema, keys, roles, procedures, seed data
+├── docs/
+│   ├── report.pdf                Full technical documentation
+│   └── project_requirements.pdf  Original project specification
+├── requirements.txt
+└── LICENSE
 ```
 
----
+## How to run
 
-## 🗄 Database Design
+1. Install Microsoft SQL Server and the ODBC Driver 17 for SQL Server.
+2. Execute `sql/srms_db.sql` in SQL Server Management Studio. It creates the `SRMS_DB` database with all tables, keys, roles, stored procedures and demo data.
+3. Install the Python dependency:
 
-Core Tables:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-* USERS
-* STUDENT
-* INSTRUCTOR
-* TA
-* COURSE
-* GRADES (Encrypted)
-* ATTENDANCE
-* COURSE_STUDENT
-* INSTRUCTOR_COURSE
-* TA_COURSE
-* ROLE_REQUESTS
-* LOGS
-* RBAC_RANK
+4. If your server is not `localhost\SQLEXPRESS`, set the connection environment variables:
 
-Design Principles:
+   ```bash
+   set SRMS_DB_SERVER=your-server\your-instance
+   set SRMS_DB_NAME=SRMS_DB
+   ```
 
-* Soft Deletes
-* Foreign Key Integrity
-* Centralized Access Control
-* Encrypted Sensitive Data
-* Strict Separation of Duties
+5. Run the application:
 
----
+   ```bash
+   python src/main.py
+   ```
 
-## ⚙️ How to Run
+### Demo accounts
 
-1. Execute `SRMS_DB_FINAL.sql` in SQL Server.
-2. Configure database connection inside `db.py`.
-3. Run:
+The seed script creates demo users, all with the password `Demo@1234`:
 
-```bash
-python main.py
-```
+| Username | Role |
+| --- | --- |
+| `admin1`, `admin2` | Admin |
+| `DrHassan`, `DrMona`, `DrKarim` | Instructor |
+| `AshrafTA`, `SaraTA`, `OmarTA`, `LailaTA` | TA |
+| `student1` to `student20` | Student |
+| `Guest1` | Guest |
 
----
+These credentials are for local demonstration only. Change them before any real use.
 
-## 🎯 Key Features
+## Documentation
 
-* Fully centralized authentication
-* Multi-level security enforcement
-* Secure role upgrade workflow
-* Controlled instructor/TA assignment
-* Encrypted academic records
-* Full audit trail
-* Thin and untrusted GUI design
+- [docs/report.pdf](docs/report.pdf) - full technical documentation of the security design
+- [docs/project_requirements.pdf](docs/project_requirements.pdf) - original project specification
 
----
+## License
 
-## 📚 Documentation
-
-* `Reports/report.pdf` → Full technical documentation
-* `Reports/project_requirements.pdf` → Project specification
-
----
-
-## 👨‍💻 Developed For
-
-Database Security & Secure Systems Architecture Project
-
----
+MIT

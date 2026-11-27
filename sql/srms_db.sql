@@ -4560,7 +4560,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE Username=@U)
         EXEC dbo.sp_User_Register
             @Username=@U,
-            @PasswordPlain=N'1234',
+            @PasswordPlain=N'Demo@1234',
             @Role=N'Instructor';
 
     FETCH NEXT FROM cur_ins INTO @U;
@@ -4581,7 +4581,7 @@ DECLARE @TAs TABLE
 );
 
 INSERT INTO @TAs VALUES
-(N'Ashraf Hamdy', N'ashraf@uni.edu', N'AshrafTA'),
+(N'Ashraf Fathy', N'ashraf@uni.edu', N'AshrafTA'),
 (N'Sara Adel',    N'sara@uni.edu',   N'SaraTA'),
 (N'Omar Nabil',   N'omar@uni.edu',   N'OmarTA'),
 (N'Laila Samy',   N'laila@uni.edu',  N'LailaTA');
@@ -4602,7 +4602,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE Username=@TAUser)
         EXEC dbo.sp_User_Register
             @Username=@TAUser,
-            @PasswordPlain=N'1234',
+            @PasswordPlain=N'Demo@1234',
             @Role=N'TA';
 
     FETCH NEXT FROM cur_ta INTO @TAUser;
@@ -4633,7 +4633,7 @@ BEGIN
 
     EXEC dbo.sp_User_Register
         @Username      = @User,
-        @PasswordPlain = N'1234',
+        @PasswordPlain = N'Demo@1234',
         @Role          = N'Student',
         @FullName      = @Name,
         @Email         = @Email,
@@ -4648,22 +4648,22 @@ GO
 /* =========================================================
    Part 7.6 — ADMIN + GUEST
    ========================================================= */
-IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE Username='IbrahimHamdy')
+IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE Username='admin1')
     EXEC dbo.sp_User_Register
-        @Username='IbrahimHamdy',
-        @PasswordPlain=N'1234',
+        @Username='admin1',
+        @PasswordPlain=N'Demo@1234',
         @Role=N'Admin';
 
 
-IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE Username='AhmedMostafa')
+IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE Username='admin2')
     EXEC dbo.sp_User_Register
-        @Username='AhmedMostafa',
-        @PasswordPlain=N'1234',
+        @Username='admin2',
+        @PasswordPlain=N'Demo@1234',
         @Role=N'Admin';
 IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE Username='Guest1')
     EXEC dbo.sp_User_Register
         @Username='Guest1',
-        @PasswordPlain=N'1234',
+        @PasswordPlain=N'Demo@1234',
         @Role=N'Guestrole';
 GO
 
